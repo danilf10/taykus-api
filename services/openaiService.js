@@ -3,9 +3,13 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Solo inicializar OpenAI si hay API key
+let openai = null;
+if (process.env.OPENAI_API_KEY) {
+  openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
+}
 
 class OpenAIService {
   /**
@@ -62,6 +66,14 @@ IMPORTANTE:
 - Para "get_prices" no es necesario incluir fecha en parameters`;
 
     try {
+      if (!openai) {
+        return {
+          intent: 'general_question',
+          parameters: {},
+          response: 'El servicio de chat no está disponible. Usa el endpoint /api/availability/tomorrow para ver disponibilidad.'
+        };
+      }
+
       const messages = [
         { role: 'system', content: systemPrompt },
         ...conversationHistory.map(msg => ({
@@ -90,6 +102,10 @@ IMPORTANTE:
    * Genera una respuesta amigable basada en los datos de Taykus
    */
   async generateResponse(intent, data, userMessage) {
+    if (!openai) {
+      return JSON.stringify(data);
+    }
+
     const systemPrompt = `Eres un asistente virtual amigable para un club de pádel.
 Genera una respuesta natural y conversacional basada en los datos proporcionados.
 Responde en español de manera clara y concisa.`;
