@@ -123,7 +123,8 @@ router.post('/', async (req, res) => {
  */
 router.post('/match', async (req, res) => {
   try {
-    const match = await taykusService.createMatch(req.body);
+    const { resourceId, start, duration } = req.body;
+    const match = await taykusService.createMatch(resourceId, start, duration);
     res.json(match);
   } catch (error) {
     res.status(500).json({
